@@ -163,6 +163,7 @@ sudo systemctl status ssh
 
 ssh <user>@<virtual box ip addr>
 
+curl -IL https://google.com
 
 ON VMs
 ----------
@@ -185,6 +186,18 @@ sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
 sudo chown $USER:$USER ~/.kube/config
 export KUBECONFIG=~/.kube/config
 echo 'export KUBECONFIG=~/.kube/config' >> ~/.bashrc
+
+
+curl https://githubusercontent.com | bash
+snap install helm --classic
+helm repo add jetstack https://jetstack.io
+helm repo add rancher-stable https://rancher.com
+helm repo update
+
+helm install cert-manager jetstack/cert-manager \
+  --namespace cert-manager --create-namespace \
+  --set crds.enabled=true
+
 
 
 
