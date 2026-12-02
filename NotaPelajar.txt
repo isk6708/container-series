@@ -190,8 +190,11 @@ echo 'export KUBECONFIG=~/.kube/config' >> ~/.bashrc
 
 curl https://githubusercontent.com | bash
 snap install helm --classic
-helm repo add jetstack https://jetstack.io
-helm repo add rancher-stable https://rancher.com
+
+helm repo add jetstack https://charts.jetstack.io
+
+helm repo add rancher-stable https://releases.rancher.com/server-charts/stable
+
 helm repo update
 
 helm install cert-manager jetstack/cert-manager \
