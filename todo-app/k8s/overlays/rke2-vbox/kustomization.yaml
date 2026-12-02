@@ -1,0 +1,31 @@
+# Stage E: the CI-built GHCR image on the VirtualBox RKE2 cluster (Track V).
+# Inherits the image/tag from ../ghcr, so every CI deploy reaches both clusters.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../ghcr
+patches:
+  - target:
+      kind: Ingress
+      name: todo-web
+    patch: |-
+      - op: replace
+        path: /spec/ingressClassName
+        value: nginx                      # RKE2 <= v1.35. Use "traefik" on RKE2 v1.36+
+      - op: replace
+        path: /spec/rules/0/host
+        value: todo.192.168.56.11.sslip.io
+  - target:
+      kind: StatefulSet
+      name: mysql
+    patch: |-
+      - op: add
+        path: /spec/volumeClaimTemplates/0/spec/storageClassName
+        value: longhorn                   # RKE2 has no default StorageClass (Lab 10V installs Longhorn)
+  - target:
+      kind: ConfigMap
+      name: todo-config
+    patch: |-
+      - op: replace
+        path: /data/APP_URL
+        value: http://todo.192.168.56.11.sslip.io

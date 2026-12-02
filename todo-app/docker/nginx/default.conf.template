@@ -1,0 +1,23 @@
+# nginx in front of PHP-FPM.
+# ${FPM_HOST} is filled in by the nginx image at start-up (envsubst on /etc/nginx/templates):
+#   docker compose -> "app"        (the PHP-FPM service name)
+#   Kubernetes     -> "127.0.0.1"  (PHP-FPM runs in the same pod)
+# The PHP code lives only in the PHP-FPM container, so every request is
+# handed to Laravel's front controller (public/index.php).
+server {
+    listen 80;
+    server_name _;
+    client_max_body_size 10m;
+
+    location = /favicon.ico { access_log off; log_not_found off; return 204; }
+    location = /robots.txt  { access_log off; return 200 "User-agent: *\nDisallow:\n"; }
+
+    location / {
+        include        fastcgi_params;
+        fastcgi_param  SCRIPT_FILENAME /var/www/html/public/index.php;
+        fastcgi_param  SCRIPT_NAME     /index.php;
+        fastcgi_param  DOCUMENT_ROOT   /var/www/html/public;
+        fastcgi_pass   ${FPM_HOST}:9000;
+        fastcgi_read_timeout 60s;
+    }
+}

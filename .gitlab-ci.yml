@@ -1,0 +1,96 @@
+# GitLab CI/CD for the Todo Lab (folder todo-app/)
+#
+#   test  ->  build (push to GHCR)  ->  scan (Trivy)  ->  deploy (GitOps commit)
+#
+# The pipeline runs ONLY when started by hand (Build > Pipelines > Run pipeline).
+#
+# The "deploy" job does NOT talk to any cluster. It updates the image tag in
+# todo-app/k8s/overlays/ghcr/kustomization.yaml and pushes that commit.
+# Rancher Continuous Delivery (Fleet), running next to your clusters, pulls the
+# change from Git and rolls it out. That's why it also works for a cluster on a
+# laptop that GitLab.com can't reach.
+#
+# Settings > CI/CD > Variables (mask them, untick "Protect" unless the branch is protected):
+#   GHCR_USERNAME     GitHub user name (lowercase)
+#   GHCR_TOKEN        GitHub personal access token (classic) with write:packages
+#   GHCR_NAMESPACE    GitHub user/org that owns the image (usually = GHCR_USERNAME)
+#   GITLAB_PUSH_TOKEN Project access token, role Developer+ , scope write_repository
+
+stages: [test, build, scan, deploy]
+
+# MANUAL ONLY: pushes, merge requests and schedules never start a pipeline.
+# Start it yourself: Build > Pipelines > Run pipeline > choose branch dec-2026.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - when: never
+
+variables:
+  APP_DIR: todo-app
+  IMAGE: ghcr.io/${GHCR_NAMESPACE}/todo-app
+  DEPLOY_BRANCH: dec-2026
+
+test:
+  stage: test
+  image: php:8.4-cli
+  variables:
+    DB_CONNECTION: sqlite
+    DB_DATABASE: ":memory:"
+  cache:
+    key: composer-${CI_COMMIT_REF_SLUG}
+    paths: [todo-app/vendor/]
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git unzip > /dev/null
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+  script:
+    - cd $APP_DIR
+    - composer install --no-interaction --prefer-dist --no-progress
+    - cp .env.example .env
+    - php artisan key:generate
+    - php artisan test
+
+build:
+  stage: build
+  image: docker:27
+  services: ["docker:27-dind"]
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEPLOY_BRANCH || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
+    - docker build --build-arg APP_VERSION=$CI_COMMIT_SHORT_SHA
+        -t "$IMAGE:$CI_COMMIT_SHORT_SHA" -t "$IMAGE:latest" $APP_DIR
+    - docker push "$IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$IMAGE:latest"
+
+scan:
+  stage: scan
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEPLOY_BRANCH || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  variables:
+    TRIVY_USERNAME: $GHCR_USERNAME
+    TRIVY_PASSWORD: $GHCR_TOKEN
+  script:
+    # Report HIGH/CRITICAL findings. Change --exit-code to 1 to block the deploy on findings.
+    - trivy image --no-progress --severity HIGH,CRITICAL --exit-code 0 "$IMAGE:$CI_COMMIT_SHORT_SHA"
+
+deploy:
+  stage: deploy
+  image: alpine:3.20
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEPLOY_BRANCH'
+  before_script:
+    - apk add --no-cache git > /dev/null
+  script:
+    - KFILE=$APP_DIR/k8s/overlays/ghcr/kustomization.yaml
+    - 'sed -i "s|newName:.*|newName: ${IMAGE}|; s|newTag:.*|newTag: \"${CI_COMMIT_SHORT_SHA}\"|" "$KFILE"'
+    - cat "$KFILE"
+    - git config user.name  "gitlab-ci"
+    - git config user.email "gitlab-ci@users.noreply.gitlab.com"
+    - git add "$KFILE"
+    - 'git commit -m "deploy(todo-app): ${CI_COMMIT_SHORT_SHA} [skip ci]" || { echo "Nothing to change"; exit 0; }'
+    - git push "https://oauth2:${GITLAB_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "HEAD:${CI_COMMIT_BRANCH}" -o ci.skip

@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-raj-fullstack
+  labels:
+    app: lab-raj-fullstack
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-raj-fullstack
+  template:
+    metadata:
+      labels:
+        app: lab-raj-fullstack
+    spec:
+      containers:
+        - name: lab-raj-fullstack
+          image: ghcr.io/isk6708/lab-raj-fullstack:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8117
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-raj-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: lab-raj-fullstack
+  ports:
+    - protocol: TCP
+      port: 8117
+      targetPort: 8117

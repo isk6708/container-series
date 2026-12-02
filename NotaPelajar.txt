@@ -1,0 +1,129 @@
+Mastering Kubernetes Training: Container Orchestration with Rancher
+HeiTech WIFI
+Password: HJRQ5EB5FD7
+SSID: HUAWEI-B618-4AFE
+
+https://gitlab.com/isk6708/docker-kubernetes
+Branch: dec-2026
+
+GitLab.com/isk6708
+
+Installation
+---------------------
+Docker Desktop
+ - Kubernetes
+
+Rancher Server / Rancher (Main Course)
+
+Vscode - IDE
+
+Git
+curl
+
+optional installation
+ - minikube, K3s, K8s
+ - VirtualBox
+ - php, java , composer, maven
+ - MySQL, postgres, sqlite
+
+Pre-requisite
+-----------------
+RAM 16G, HDD/SDD - 50G
+Windows / MacBook
+Linux command
+
+Approach
+-----------------
+Laravel App / Spring Boot
+
+1. make available apps in our machine as development env
+2. deploy apps in docker
+3. deploy apps in Kubernetes
+4. deploy apps in Rancher
+
+
+docker -v
+docker run --privileged -d --name rancher-server --restart=unless-stopped -p 8012:80 -p 455:443 rancher/rancher
+
+docker run --privileged -d --name rancher-server --restart=unless-stopped -p 8012:80 -p 455:443 rancher/rancher:v2.7.18
+
+docker logs rancher-server 2>&1 | grep "Bootstrap Password:"
+
+jq6xNDktCltnNzF8
+
+
+kubectl config get-contexts
+kubectl config use-context docker-desktop
+
+
+
+curl --insecure -sfL https://10.59.79.118:455/v3/import/tkpwldfsb5888859492k7crcmjcpnj9rdccllzfgks7qzkxkpxwxbr_c-m-m698r82j.yaml | kubectl apply -f -
+
+curl --insecure -sfL https://localhost:455/v3/import/tkpwldfsb5888859492k7crcmjcpnj9rdccllzfgks7qzkxkpxwxbr_c-m-m698r82j.yaml | kubectl apply -f -
+
+
+minikube start -p minikube-lab2 --driver=docker
+kubectl config get-contexts
+kubectl config use-context minikube-lab2
+minikube start -p minikube-lab2
+
+
+# minikube -p minikube-lab2 image load rancher/rancher-agent:v2.7.10 - only pc trainer
+
+kubectl get pods -n cattle-system -w
+
+
+
+development env - app berfungsi
+containerized app - app berfungsi
+container inside Kubernetes cluster - app berfungsi
+Kubernetes cluster in rancher-server - app berfungsi
+
+
+git clone https://gitlab.com/isk6708/suse-demo.git
+cd suse-demo
+composer install
+cp .env.example .env
+
+APP_NAME="SUSE Demo CRUD API"
+APP_ENV=production
+APP_KEY=
+APP_DEBUG=false
+APP_URL=http://localhost:8600
+
+DB_CONNECTION=sqlite
+
+CACHE_DRIVER=file
+QUEUE_CONNECTION=sync
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+
+cmd prompt
+type nul > database\database.sqlite
+php artisan migrate --seed
+
+
+php -S localhost:8600 -t public
+
+http://localhost:8600/api/
+http://localhost:8600/api/products
+
+Day 2
+----------------------
+C:\Windows\System32\drivers\etc
+-----------------------------------
+127.0.0.1 kubernetes.docker.internal
+127.0.0.1 host.docker.internal
+
+Cmd-prompt with Admin Privileges
+------------------
+ipconfig /flushdns
+
+server-url:  https://host.docker.internal:455
+
+
+
+
+
+
+

@@ -1,0 +1,72 @@
+# Same pipeline for a GitHub copy (mirror or fork) of this repository.
+# To use it, copy this file to .github/workflows/todo-app.yml in the GitHub repo.
+# Uses the built-in GITHUB_TOKEN, so no extra secrets are needed.
+name: todo-app
+
+# MANUAL ONLY: run it from the Actions tab > todo-app > "Run workflow".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write        # to commit the new image tag (GitOps)
+  packages: write        # to push to ghcr.io
+
+env:
+  APP_DIR: todo-app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: todo-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, pdo_mysql, mbstring
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
+
+  build-and-deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image name (lowercase owner)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/todo-app" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: todo-app
+          push: true
+          build-args: APP_VERSION=${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+      - name: Trivy scan (report only)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+      - name: GitOps - bump image tag for Fleet
+        run: |
+          KFILE=todo-app/k8s/overlays/ghcr/kustomization.yaml
+          sed -i "s|newName:.*|newName: ${IMAGE}|; s|newTag:.*|newTag: \"${GITHUB_SHA}\"|" "$KFILE"
+          git config user.name  "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add "$KFILE"
+          git commit -m "deploy(todo-app): ${GITHUB_SHA::7}" || exit 0
+          git push
+        # Commits made with GITHUB_TOKEN don't trigger new workflow runs, so no loop.

@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-config
+data:
+  APP_NAME: "Todo Lab"
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  APP_URL: "http://todo.127.0.0.1.sslip.io"
+  LOG_CHANNEL: "stderr"
+  LOG_LEVEL: "info"
+  DB_CONNECTION: "mysql"
+  DB_HOST: "mysql"            # the MySQL Service name
+  DB_PORT: "3306"
+  DB_DATABASE: "todo"
+  DB_USERNAME: "todo"
+  SESSION_DRIVER: "database"  # shared by all replicas
+  CACHE_STORE: "database"
+  QUEUE_CONNECTION: "sync"
+---
+# Same file as docker/nginx/default.conf.template (used by docker compose).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-nginx
+data:
+  default.conf.template: |
+    server {
+        listen 80;
+        server_name _;
+        client_max_body_size 10m;
+
+        location = /favicon.ico { access_log off; log_not_found off; return 204; }
+        location = /robots.txt  { access_log off; return 200 "User-agent: *\nDisallow:\n"; }
+
+        location / {
+            include        fastcgi_params;
+            fastcgi_param  SCRIPT_FILENAME /var/www/html/public/index.php;
+            fastcgi_param  SCRIPT_NAME     /index.php;
+            fastcgi_param  DOCUMENT_ROOT   /var/www/html/public;
+            fastcgi_pass   ${FPM_HOST}:9000;
+            fastcgi_read_timeout 60s;
+        }
+    }

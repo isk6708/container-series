@@ -1,0 +1,54 @@
+# Stage B — the same app in containers, with MySQL instead of SQLite.
+#   docker compose up -d --build
+#   App:    http://localhost:8127
+#   MySQL:  localhost:3312  (user todo / see .env.docker) — e.g. HeidiSQL from Laragon
+name: todo-lab
+
+services:
+  app:                                   # PHP-FPM + Laravel code
+    build:
+      context: .
+      args:
+        APP_VERSION: compose
+    image: todo-app:dev
+    env_file: .env.docker
+    environment:
+      RUN_MIGRATIONS: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:                                   # nginx -> app:9000
+    image: nginx:1.27-alpine
+    ports:
+      - "8127:80"
+    environment:
+      FPM_HOST: app
+    volumes:
+      - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "3312:3306"                      # host port 3312 avoids clashing with a local MySQL on 3306
+    environment:
+      MYSQL_DATABASE: todo
+      MYSQL_USER: todo
+      MYSQL_PASSWORD: ${DB_PASSWORD:-todo_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pass}
+    command: ["--innodb-buffer-pool-size=128M"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  mysql-data:

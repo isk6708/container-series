@@ -1,0 +1,27 @@
+# Rancher Continuous Delivery (Fleet) bundle for the Todo Lab.
+# GitRepo path: todo-app/k8s   (this folder, so the bundle contains base/ and overlays/)
+defaultNamespace: todo
+
+# Default: every targeted cluster gets the GHCR overlay (k3d-lab1 in the course).
+kustomize:
+  dir: overlays/ghcr
+
+targetCustomizations:
+  # Clusters labelled lab-env=vbox in Rancher (the RKE2 VirtualBox cluster)
+  # get the RKE2 overlay instead (nginx ingress, Longhorn storage, 192.168.56.11 host).
+  - name: virtualbox-rke2
+    clusterSelector:
+      matchLabels:
+        lab-env: vbox
+    kustomize:
+      dir: overlays/rke2-vbox
+
+# The HPA changes .spec.replicas - don't report that as drift ("Modified").
+diff:
+  comparePatches:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: todo-web
+      namespace: todo
+      operations:
+        - { op: remove, path: /spec/replicas }

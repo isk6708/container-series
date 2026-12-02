@@ -1,0 +1,22 @@
+# Stage D: image built by CI and pushed to GitHub Container Registry (ghcr.io).
+# The CI "deploy" job rewrites newName/newTag below and commits the change;
+# Rancher Continuous Delivery (Fleet) sees the commit and rolls it out.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: todo-app
+    newName: ghcr.io/CHANGE-ME/todo-app
+    newTag: "latest"
+patches:
+  # Needed only if the GHCR package is private (create it with scripts/k8s-secrets.ps1 -GhcrToken ...).
+  # A missing pull secret is ignored for public images.
+  - target:
+      kind: Deployment
+      name: todo-web
+    patch: |-
+      - op: add
+        path: /spec/template/spec/imagePullSecrets
+        value:
+          - name: ghcr-pull

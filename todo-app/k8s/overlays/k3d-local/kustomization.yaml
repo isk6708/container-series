@@ -1,0 +1,12 @@
+# Stage C: image built on the laptop and pushed to the k3d registry.
+#   docker build -t localhost:5000/todo-app:1.0.0 .
+#   docker push localhost:5000/todo-app:1.0.0
+#   kubectl apply -k k8s/overlays/k3d-local
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: todo-app
+    newName: k3d-lab-registry:5000/todo-app
+    newTag: "1.0.0"

@@ -1,0 +1,22 @@
+# Template for todo-app/.env.docker (docker compose, Stage B).
+# scripts/bootstrap.ps1 copies this file to .env.docker and fills in APP_KEY.
+# Never commit .env.docker (it is in .gitignore).
+APP_NAME="Todo Lab"
+APP_ENV=production
+APP_KEY=
+APP_DEBUG=false
+APP_URL=http://localhost:8127
+
+LOG_CHANNEL=stderr
+LOG_LEVEL=info
+
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=todo
+DB_USERNAME=todo
+DB_PASSWORD=todo_pass
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=sync

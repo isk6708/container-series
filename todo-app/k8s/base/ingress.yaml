@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: todo-web
+spec:
+  ingressClassName: traefik          # K3s / k3d default. RKE2 overlay changes it.
+  rules:
+    - host: todo.127.0.0.1.sslip.io  # k3d: host port 80 -> Traefik
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: todo-web
+                port:
+                  number: 80

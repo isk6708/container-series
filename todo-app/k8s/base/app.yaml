@@ -1,0 +1,89 @@
+# One pod = two containers sharing localhost (the "sidecar" pattern, book Ch 1):
+#   php-fpm : Laravel code, listens on 127.0.0.1:9000
+#   nginx   : HTTP on port 80, forwards to 127.0.0.1:9000
+# An initContainer runs the database migrations before the app starts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: todo-web
+  template:
+    metadata:
+      labels:
+        app: todo-web
+    spec:
+      initContainers:
+        - name: migrate
+          image: todo-app
+          command: ["sh", "-c", "until php artisan migrate --force; do echo 'waiting for MySQL...'; sleep 5; done"]
+          envFrom:
+            - configMapRef: { name: todo-config }
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: todo-secrets, key: DB_PASSWORD }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits:   { cpu: 500m, memory: 256Mi }
+      containers:
+        - name: php-fpm
+          image: todo-app
+          envFrom:
+            - configMapRef: { name: todo-config }
+          env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef: { name: todo-secrets, key: APP_KEY }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: todo-secrets, key: DB_PASSWORD }
+          ports:
+            - name: fastcgi
+              containerPort: 9000
+          readinessProbe:
+            tcpSocket: { port: 9000 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits:   { cpu: 500m, memory: 256Mi }
+        - name: nginx
+          image: nginx:1.27-alpine
+          env:
+            - name: FPM_HOST
+              value: "127.0.0.1"
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:           # ready only when Laravel can reach MySQL
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+          livenessProbe:            # Laravel's built-in health route
+            httpGet: { path: /up, port: http }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits:   { cpu: 200m, memory: 64Mi }
+          volumeMounts:
+            - name: nginx-templates
+              mountPath: /etc/nginx/templates
+      volumes:
+        - name: nginx-templates
+          configMap:
+            name: todo-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-web
+spec:
+  selector:
+    app: todo-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

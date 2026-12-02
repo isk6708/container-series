@@ -1,0 +1,14 @@
+# Base manifests for the Todo Lab. Environment differences live in ../overlays.
+# Secrets are created per cluster with scripts/k8s-secrets.ps1 (never stored in Git).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: todo
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: todo-lab
+resources:
+  - configmap.yaml
+  - mysql.yaml
+  - app.yaml
+  - ingress.yaml
+  - hpa.yaml
