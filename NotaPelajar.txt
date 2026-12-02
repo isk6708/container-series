@@ -202,6 +202,17 @@ helm install cert-manager jetstack/cert-manager \
   --set crds.enabled=true
 
 
+kubectl rollout status deployment/cert-manager -n cert-manager
+kubectl rollout status deployment/cert-manager-webhook -n cert-manager
+
+Install Rancher Server
+--------------------------
+helm install rancher rancher-stable/rancher \
+  --namespace cattle-system --create-namespace \
+  --set hostname=192.168.20.112.sslip.io \
+  --set bootstrapPassword=admin \
+  --set replicas=1
+
 
 
 
