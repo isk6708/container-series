@@ -122,6 +122,32 @@ ipconfig /flushdns
 server-url:  https://host.docker.internal:455
 
 
+Virtual Box
+-------------------
+
+sudo -i
+
+root user
+
+nano /etc/netplan/50-cloud-init.yaml
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: true
+    enp0s8:
+      dhcp4: no
+      addresses:
+        - 192.168.20.12/24
+
+netplan apply
+
+hostnamectl set-hostname rancher-series
+nano /etc/hosts
+127.0.0.1 rancher-series
+reboot
+
+
 
 
 
