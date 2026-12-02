@@ -147,6 +147,9 @@ nano /etc/hosts
 127.0.0.1 rancher-series
 reboot
 
+Adapter 1 - NAT
+Adapter 2 - Host-only Adapter
+Adapter 3 - Bridged Adapter
 
 
 
