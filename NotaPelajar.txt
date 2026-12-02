@@ -154,6 +154,15 @@ File -> Tools -> Network Manager -> Create new Host adapter and configure the Ho
 
 Adapter 3 - Bridged Adapter
 
+Enable SSH from Host
+--------------------
+sudo apt update && sudo apt install -y openssh-server
+sudo systemctl enable --now ssh
+
+sudo systemctl status ssh
+
+ssh <user>@<virtual box ip addr>
+
 
 
 
