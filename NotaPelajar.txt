@@ -164,6 +164,29 @@ sudo systemctl status ssh
 ssh <user>@<virtual box ip addr>
 
 
+ON VMs
+----------
+sudo swapoff -a
+sudo sed -i '/ swap / s/^\(.*\)$/#\1/g' /etc/fstab
+
+sudo modprobe br_netfilter overlay
+
+cat <<EOF | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOF
+
+Rancher Server - 192.168.20.112
+----------------------------------
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--node-ip=192.168.20.112 --advertise-address=192.168.20.112" sh -
+
+mkdir -p ~/.kube
+sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+sudo chown $USER:$USER ~/.kube/config
+export KUBECONFIG=~/.kube/config
+echo 'export KUBECONFIG=~/.kube/config' >> ~/.bashrc
+
+
 
 
 
