@@ -148,7 +148,10 @@ nano /etc/hosts
 reboot
 
 Adapter 1 - NAT
+
 Adapter 2 - Host-only Adapter
+File -> Tools -> Network Manager -> Create new Host adapter and configure the Host IP (i.e. 192.168.20.1) and Subnet (i.e. 255.255.255.0)
+
 Adapter 3 - Bridged Adapter
 
 
