@@ -293,3 +293,9 @@ $env:KUBECONFIG = "C:\RajWork\2026\ESLearning\rancher\lab-cluster.yaml"
 kubectl get nodes -o wide
 
 kubectl get storageclass
+
+
+Exercise
+---------------
+
+https://github.com/isk6708/springboot-series
