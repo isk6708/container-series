@@ -216,5 +216,80 @@ helm install rancher rancher-stable/rancher \
 
 
 
+mSk3qvMS28VtwddS
+https://192.168.20.112.sslip.io
+
+tips for Rancher-server on lab mode
+--------------------------------------
+Off hyperV
+	bcdedit /set hypervisorlaunchtype off 
+	bcdedit /set hypervisorlaunchtype auto
+
+Configure CPUS and Storage to enable cache and .vdi Solid state
+
+# 1. Confirm Linux sees all 4 CPUs
+nproc
+
+# 2. Verify K3s and Rancher System Agent are active (running)
+sudo systemctl status k3s rancher-system-agent --no-pager
 
 
+Verify Node Status & Clean Up Any Leftover Failed Pods
+
+
+# 1. Check that the node is Ready and shows 4 CPUs
+sudo k3s kubectl describe node rancher-cluster-1 | grep -A 5 "Capacity:"
+sudo k3s kubectl get nodes
+
+# 2. Delete any leftover Evicted/Failed pods from before the reboot (if any exist)
+sudo k3s kubectl delete pods --field-selector=status.phase=Failed -A
+
+
+# 3. Confirm all pods in kube-system and cattle-system are Running
+sudo k3s kubectl get pods -A
+
+if fails
+
+sudo systemctl restart k3s
+sudo systemctl restart rancher-system-agent
+
+rancher-cluster-1
+-----------------
+
+cat >> /etc/hosts <<EOF
+192.168.20.112 rancher-server 192.168.20.112.sslip.io
+192.168.20.113 rancher-cluster-1
+EOF
+
+Prepare the OS. The first two lines are only needed if you cloned the VM:
+--------------------
+rm -f /etc/machine-id /var/lib/dbus/machine-id
+systemd-machine-id-setup
+swapoff -a && sed -i '/ swap / s/^/#/' /etc/fstab
+ufw disable
+timedatectl set-ntp true
+apt update && apt install -y curl
+
+
+tips
+-----
+df -h /
+sudo vgs
+
+sudo lvextend -l +100%FREE /dev/mapper/ubuntu--vg-ubuntu--lv
+sudo resize2fs /dev/mapper/ubuntu--vg-ubuntu--lv
+
+
+df -h /
+
+
+sudo k3s kubectl get nodes
+sudo k3s kubectl get pods -A
+
+Make  app in cluster using registry
+--------
+
+$env:KUBECONFIG = "C:\RajWork\2026\ESLearning\rancher\lab-cluster.yaml"
+kubectl get nodes -o wide
+
+kubectl get storageclass
