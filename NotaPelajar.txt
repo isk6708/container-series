@@ -21,6 +21,12 @@ docker ps -a
 
 docker run -d --rm --name myweb -p 8126:80 nginx:alpine
 docker exec -it myweb sh
+docker exec -it myweb bin/bash
+
+docker run -it -d --name ticker alpine:3.22
+docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ticker
+
+docker run -it -d --name ticker alpine
 
 docker run -d --name myweb -p 8126:80 nginx:alpine
 docker rm -f myweb
@@ -31,8 +37,18 @@ save and quit press esc, w, q - enter
 
 sed -i 's/Welcome/Selamat Datang/g' /usr/share/nginx/html/index.html
 
+docker inspect myweb
+
 apk add --no-cache nano
 cat /etc/os-release
+
+docker build -t todo:0.1 -f Dockerfile.v1 .
+docker run -d --name todo -p 8126:5000 todo:0.1
+
+curl -X POST http://localhost:8126/todos -H "Content-Type: application/json" -d "{\"title\": \"Buy groceries\"}"
+
+
+
 
 
 
