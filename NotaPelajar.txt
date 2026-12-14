@@ -45,7 +45,7 @@ cat /etc/os-release
 docker build -t todo:0.1 -f Dockerfile.v1 .
 docker run -d --name todo -p 8126:5000 todo:0.1
 
-curl -X POST http://localhost:8126/todos -H "Content-Type: application/json" -d "{\"title\": \"Buy groceries\"}"
+curl -X POST http://localhost:8126/todos -d "title=Buy groceries"
 
 
 
