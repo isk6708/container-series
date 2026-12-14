@@ -45,8 +45,17 @@ cat /etc/os-release
 docker build -t todo:0.1 -f Dockerfile.v1 .
 docker run -d --name todo -p 8126:5000 todo:0.1
 
-curl -X POST http://localhost:8126/todos -d "title=Buy groceries"
+docker build -t todo:0.2 -f Dockerfile .
 
+
+curl -X POST http://localhost:8126/todos -d "title=Buy groceries"
+curl -X POST http://localhost:8126/todos -d "title=Do laundry"
+
+docker build -t hello:0.1 -f Dockerfile.big .
+docker run -d --name hello-01 hello:0.1
+
+docker build -t hello:0.2 -f Dockerfile .
+docker run -d --name hello-02 hello:0.2
 
 
 
