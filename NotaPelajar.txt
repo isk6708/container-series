@@ -21,6 +21,8 @@ docker ps -a
 
 docker run -d --rm --name myweb -p 8126:80 nginx:alpine
 docker exec -it myweb sh
+
+docker run -d --name myweb -p 8126:80 nginx:alpine
 docker rm -f myweb
 
 vi/vim/nano
@@ -28,6 +30,9 @@ initiate edit press i
 save and quit press esc, w, q - enter
 
 sed -i 's/Welcome/Selamat Datang/g' /usr/share/nginx/html/index.html
+
+apk add --no-cache nano
+cat /etc/os-release
 
 
 
