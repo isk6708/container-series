@@ -11,7 +11,7 @@ Docker Desktop
 
 docker -v
 
-docker run --rm alpine echo hi
+docker run --rm alpine:3.4.2 echo hi
 docker run -d alpine echo hi
 docker run -d --name demo1 alpine echo hi
 
@@ -19,6 +19,7 @@ docker images
 docker ps
 docker ps -a
 
+docker run --rm --name myweb -p 8126:80 nginx:alpine
 
 
 
