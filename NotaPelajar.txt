@@ -73,6 +73,9 @@ RUN rm -rf /var/lib/apt/lists/*
 RUN apt-get update  && apt-get install -y --no-install-recommends curl gcc && rm -rf /var/lib/apt/lists/*
 
 docker build --target dev -t todo-dev:0.1 -f Dockerfile .
+docker run -d --name todo-dev -p 8126:5000 todo-dev:0.1
+
+
 docker build --target prod -t todo-prod:0.1 -f Dockerfile .
 
 docker run -d --name todo -p 8126:5000 todo:0.1
@@ -131,7 +134,21 @@ curl.exe -X POST http://localhost:8129/todos -d "title=Enable Postgres Container
 curl.exe -X POST http://localhost:8129/todos -d "title=Enable Todo App Server accessing Postgre Container"
 curl localhost:8127/todos
 
+docker run -it --name check-volume --privileged --pid=host debian nsenter -t 1 -m -u -n -i sh
 
+testing
+-------------
+cd todo/
+docker build --target prod -t todo-prod:0.1 -f Dockerfile .
+docker build --target dev -t todo-dev:0.1 -f Dockerfile .
+
+docker run --rm todo-dev:0.1 python -m pytest -q tests
+
+
+docker network create testnet
+docker run -d --name sut --network testnet todo-dev:0.1
+
+docker run --rm --network testnet -e BASE_URL=http://sut:5000 todo-dev:0.1 python -m pytest -q blackbox
 
 
 
