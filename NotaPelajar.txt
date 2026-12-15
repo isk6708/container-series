@@ -109,6 +109,12 @@ docker run --rm -v shared:/data:ro alpine:3.22 cat /data/c.txt
 
 
 
+cd labs/05-site
+docker run -d --name site -p 8126:80 -v "${PWD}:/usr/share/nginx/html:ro" nginx:alpine
+
+
+
+
 
 
 
