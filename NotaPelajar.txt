@@ -52,10 +52,34 @@ curl -X POST http://localhost:8126/todos -d "title=Buy groceries"
 curl -X POST http://localhost:8126/todos -d "title=Do laundry"
 
 docker build -t hello:0.1 -f Dockerfile.big .
-docker run -d --name hello-01 hello:0.1
+docker run -d --name hello-01 hello:0.1 sleep infinity
+docker exec -it hello-01 sh
 
 docker build -t hello:0.2 -f Dockerfile .
 docker run -d --name hello-02 hello:0.2
+docker exec -it hello-02 sh
+
+
+docker build -t hello:0.3 -f Dockerfile.big.build .
+docker run -d --name hello-03 hello:0.3 sleep infinity
+docker exec -it hello-03 sh
+
+Day 2
+-----------
+RUN apt-get update
+RUN apt-get install -y --no-install-recommends curl gcc
+RUN rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update  && apt-get install -y --no-install-recommends curl gcc && rm -rf /var/lib/apt/lists/*
+
+docker build --target dev -t todo-dev:0.1 -f Dockerfile .
+docker build --target prod -t todo-prod:0.1 -f Dockerfile .
+
+
+docker run -d --name todo -p 8126:5000 todo:0.1
+
+
+
 
 
 
