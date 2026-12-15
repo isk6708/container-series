@@ -113,6 +113,24 @@ cd labs/05-site
 docker run -d --name site -p 8126:80 -v "${PWD}:/usr/share/nginx/html:ro" nginx:alpine
 docker run -d --name site -p 8126:80 -v "%cd%:/usr/share/nginx/html:ro" nginx:alpine
 
+docker run -d --name site -p 8126:80 -v "%cd%:/usr/share/nginx/html" nginx:alpine
+
+
+# In a Dockerfile
+VOLUME /data/db
+
+# Ask an image what it declares
+docker image inspect -f "{{json .Config.Volumes}}" ghcr.io/isk6708/lab-raj-fullstack:latest
+
+
+docker run -d --name todo-db -p 5432:5432 --env-file .env -v pg-data:/var/lib/postgresql/data postgres:17-alpine
+
+docker run -d --name todo-postgre -p 8129:5000 -w /app -v "%cd%:/app" -e DATABASE_URL=postgresql://postgres:P@ssw0rd@host.docker.internal:5432/postgres python:3.13-slim sh -c "pip install --no-cache-dir -r requirements.txt && gunicorn -b 0.0.0.0:5000 --threads 4 app:app"
+
+
+
+
+
 
 
 
