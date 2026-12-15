@@ -75,10 +75,17 @@ RUN apt-get update  && apt-get install -y --no-install-recommends curl gcc && rm
 docker build --target dev -t todo-dev:0.1 -f Dockerfile .
 docker build --target prod -t todo-prod:0.1 -f Dockerfile .
 
-
 docker run -d --name todo -p 8126:5000 todo:0.1
 
+docker tag todo-prod:0.1 rajkumarmahful/todo-prod:0.1
+docker push rajkumarmahful/todo-prod:0.1
 
+
+docker run -d --rm --name todo-public -p 8127:5000 rajkumarmahful/todo-prod:0.1
+
+curl -X POST http://localhost:8127/todos -d "title=Push latest image to repo"
+
+https://paintings-happy-correlation-rush.trycloudflare.com
 
 
 
