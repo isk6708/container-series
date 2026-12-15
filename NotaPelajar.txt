@@ -152,7 +152,6 @@ docker run --rm --network testnet -e BASE_URL=http://sut:5000 todo-dev:0.1 pytho
 another scenario
 -------------------
 
-docker network create testnet
 docker run -d --name prod --network testnet -p 8126:5000 todo-prod:0.1
 
 docker run --rm --network testnet -e BASE_URL=http://prod:5000 todo-dev:0.1 python -m pytest -q blackbox
