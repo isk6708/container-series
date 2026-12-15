@@ -104,7 +104,8 @@ docker run --rm -it -v shared:/data alpine:3.22 sh
 docker run --rm -v shared:/data:ro alpine:3.22 cat /data/a.txt
 
 docker run --rm -v shared:/data:ro alpine:3.22 touch /data/b.txt
-
+docker run --rm -v shared:/data alpine:3.22 touch /data/c.txt
+docker run --rm -v shared:/data:ro alpine:3.22 cat /data/c.txt
 
 
 
