@@ -89,6 +89,8 @@ curl localhost:8127/todos
 https://paintings-happy-correlation-rush.trycloudflare.com
 
 
+docker run -p 8117:8117 ghcr.io/isk6708/lab-raj-fullstack:latest
+
 
 
 
