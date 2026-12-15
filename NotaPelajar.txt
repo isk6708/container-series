@@ -82,14 +82,19 @@ docker push rajkumarmahful/todo-prod:0.1
 
 
 docker run -d --rm --name todo-public -p 8127:5000 rajkumarmahful/todo-prod:0.1
+docker run -d --rm --name todo-public -p 8127:5000 -v todo-data:/data rajkumarmahful/todo-prod:0.1
 
-curl -X POST http://localhost:8127/todos -d "title=Push latest image to repo"
+
+
+curl.exe -X POST http://localhost:8127/todos -d "title=Push latest image to repo"
 curl localhost:8127/todos
 
 https://paintings-happy-correlation-rush.trycloudflare.com
 
 
 docker run -p 8117:8117 ghcr.io/isk6708/lab-raj-fullstack:latest
+
+
 
 
 
