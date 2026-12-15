@@ -1,0 +1,26 @@
+services:
+  web:
+    image: ${IMAGE:-todo:1.0}
+    build: { context: ., target: prod }
+    environment:
+      DATABASE_URL: postgresql://todo:${POSTGRES_PASSWORD}@db/todo
+    networks: [front, back]
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    networks: [back]
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U todo
+      interval: 3s
+      retries: 10
+
+volumes: { pg-data: }
+networks: { front: , back: }

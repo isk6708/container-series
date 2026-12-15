@@ -1,0 +1,17 @@
+services:
+  web:
+    restart: unless-stopped
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.web.rule: PathPrefix(`/`)
+      traefik.http.services.web.loadbalancer.server.port: "5000"
+      traefik.docker.network: ${COMPOSE_PROJECT_NAME}_front
+
+  proxy:
+    image: traefik:v3.6
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+    ports: ["8126:80"]
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [front]

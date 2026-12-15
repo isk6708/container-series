@@ -1,0 +1,11 @@
+# Stage 1: Compile the C binary
+FROM alpine:3.22 AS builder
+RUN apk add --no-cache build-base
+WORKDIR /src
+COPY hello.c .
+RUN mkdir -p /build && gcc hello.c -o /build/hello
+
+# Stage 2: Minimal runtime image (no compilers or source code)
+FROM alpine:3.22
+COPY --from=builder /build/hello /hello
+CMD ["/hello"]

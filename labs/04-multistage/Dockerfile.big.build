@@ -1,0 +1,6 @@
+FROM alpine:3.22
+RUN apk add --no-cache build-base
+WORKDIR /src
+COPY hello.c .
+RUN mkdir -p /build && gcc hello.c -o /build/hello
+CMD ["/build/hello"]

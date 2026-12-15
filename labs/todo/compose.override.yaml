@@ -1,0 +1,6 @@
+services:
+  web:
+    image: todo:dev
+    build: { target: dev }
+    ports: ["8126:5000"]
+    volumes: [".:/app"]
