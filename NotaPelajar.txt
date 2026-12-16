@@ -236,6 +236,10 @@ docker compose -f compose.prod.yaml up -d
 docker compose down --remove-orphans
 docker compose -f compose.yaml -f compose.prod.yaml up -d --scale web=3
 
+1..10 | ForEach-Object { curl.exe -s http://localhost:8126/ }
+docker compose -f compose.yaml -f compose.prod.yaml logs -f web
+
+
 
 
 
