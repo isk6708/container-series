@@ -233,6 +233,11 @@ docker load -i debian.tar
 
 docker load -i traefik.tar
 
+docker compose -f compose.override.yaml up -d
+docker compose -f compose.prod.yaml up -d
+
+docker compose down -v
+docker compose -f compose.yaml -f compose.prod.yaml up -d
 
 
 
