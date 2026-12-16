@@ -169,7 +169,13 @@ docker run -d --name todo-dev -p 8314:5000 -v "${PWD}:/app" todo-dev:0.1
 def colors():
     return jsonify(["red", "green", "blue"])
 
+Network
+------------
+docker network ls
+docker network inspect bridge
 
+docker network create sample-net
+docker run -d --name c3 --network sample-net alpine:3.22 sleep 1d
 
 
 
