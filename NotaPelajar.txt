@@ -224,9 +224,6 @@ curl.exe -X POST http://localhost:8126/todos -d "title=Enable Postgres Container
 curl.exe -X POST http://localhost:8126/todos -d "title=Enable Todo App Server accessing Postgre Container"
 curl localhost:8126/todos
 
-docker compose -f explicit-compose.yaml down -v
-docker compose down -v
-
 docker images
 docker save -o debian.tar debian:latest
 docker load -i debian.tar
@@ -236,8 +233,11 @@ docker load -i traefik.tar
 docker compose -f compose.override.yaml up -d
 docker compose -f compose.prod.yaml up -d
 
-docker compose down -v
-docker compose -f compose.yaml -f compose.prod.yaml up -d
+docker compose down --remove-orphans
+docker compose -f compose.yaml -f compose.prod.yaml up -d --scale web=3
+
+
+
 
 
 
