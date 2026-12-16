@@ -128,6 +128,8 @@ docker image inspect -f "{{json .Config.Volumes}}" ghcr.io/isk6708/lab-raj-fulls
 
 docker run -d --name todo-db -p 5432:5432 --env-file .env -v pg-data:/var/lib/postgresql/data postgres:17-alpine
 
+psql -U postgres
+
 docker run -d --name todo-postgre -p 8129:5000 -w /app -v "%cd%:/app" -e DATABASE_URL=postgresql://postgres:P%40ssw0rd@host.docker.internal:5432/postgres python:3.13-slim sh -c "pip install --no-cache-dir -r requirements.txt && gunicorn -b 0.0.0.0:5000 --threads 4 app:app"
 
 curl.exe -X POST http://localhost:8129/todos -d "title=Enable Postgres Container"
@@ -181,6 +183,8 @@ docker run -d --name c3 --network sample-net alpine:3.22 sleep 1d #172.19.0.2
 docker run -d --name c2 alpine:3.22 sleep 1d #172.17.0.3
 
 docker network connect sample-net c2
+docker run -d --name c2 --network container:c3 alpine:3.22 sleep 1d
+
 docker network inspect sample-net
 
 Host Driver 
@@ -188,6 +192,33 @@ Host Driver
 docker run -d --name h2 --network host alpine:3.22 sleep 1d
 #ifconfig
 #ip addr
+
+Null Network
+----------------
+docker run -d --name n2 --network none alpine:3.22 sleep 1d
+
+Reverse Proxy
+----------------------
+docker network create edge
+docker run -d --name proxy --network edge -p 8126:80 -v /var/run/docker.sock:/var/run/docker.sock traefik:v3.6 --providers.docker=true --providers.docker.exposedbydefault=false
+
+
+docker run -d --name site --network edge --label-file site.labels nginx:alpine
+
+docker run -d --name todo --network edge --label-file todo.labels todo:1.0
+
+curl.exe localhost:8126/
+docker rm -f proxy site todo
+docker network rm edge
+
+
+docker run -d --name traefik -p 8080:8080 -p 80:80 -v /var/run/docker.sock:/var/run/docker.sock traefik:v2.0 --api.insecure=true --providers.docker
+
+
+
+
+
+
 
 
 
