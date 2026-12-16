@@ -175,7 +175,11 @@ docker network ls
 docker network inspect bridge
 
 docker network create sample-net
-docker run -d --name c3 --network sample-net alpine:3.22 sleep 1d
+docker run -d --name c3 --network sample-net alpine:3.22 sleep 1d #172.19.0.2
+docker run -d --name c2 alpine:3.22 sleep 1d #172.17.0.3
+
+docker network connect sample-net c2
+docker network inspect sample-net
 
 
 
