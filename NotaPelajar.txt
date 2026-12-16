@@ -171,6 +171,8 @@ def colors():
 
 Network
 ------------
+Bridge Driver - Default
+--------------------------
 docker network ls
 docker network inspect bridge
 
@@ -181,7 +183,11 @@ docker run -d --name c2 alpine:3.22 sleep 1d #172.17.0.3
 docker network connect sample-net c2
 docker network inspect sample-net
 
-
+Host Driver 
+---------------
+docker run -d --name h2 --network host alpine:3.22 sleep 1d
+#ifconfig
+#ip addr
 
 
 
