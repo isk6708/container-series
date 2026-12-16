@@ -158,6 +158,17 @@ docker run --rm --network testnet -e BASE_URL=http://prod:5000 todo-dev:0.1 pyth
 
 docker run --rm --network testnet -e BASE_URL=http://prod:5000 todo-dev:0.1 python -m pytest -q tests
 
+Day 3
+---------------
+cd labs/todo
+docker build --target dev -t todo-dev:0.1 .
+
+docker run -d --name todo-dev -p 8314:5000 -v "${PWD}:/app" todo-dev:0.1
+
+@app.get("/colors")
+def colors():
+    return jsonify(["red", "green", "blue"])
+
 
 
 
